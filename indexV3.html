@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>WRNMMC Event Encounter Form</title>
+    <style>
+      :root {
+        --navy: #0f2a4a;
+        --blue: #1b4f72;
+        --blue-mid: #2e6da4;
+        --blue-pale: #eaf1f8;
+        --blue-pale-2: #f4f8fc;
+        --ink: #1c2b3a;
+        --muted: #5b6b7c;
+        --line: #d4dee9;
+        --line-strong: #b9c9da;
+        --bg: #e9eef4;
+        --white: #ffffff;
+        --error: #b3261e;
+        --error-bg: #fdf1f0;
+        --radius: 10px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 15px;
+        line-height: 1.45;
+        padding-bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .sheet {
+        max-width: 1080px;
+        margin: 28px auto 36px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 10px 34px rgba(15, 42, 74, 0.10);
+        overflow: hidden;
+      }
+
+      /* ---------- Header band ---------- */
+      .masthead {
+        background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+        color: #fff;
+        padding: 26px 36px 24px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .masthead .org {
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #a9c6e2;
+        margin: 0 0 6px;
+      }
+      .masthead h1 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.15;
+        font-weight: bold;
+        letter-spacing: 0.01em;
+      }
+
+      form { padding: 8px 36px 36px; }
+
+      /* ---------- Sections ---------- */
+      section { padding: 24px 0 4px; }
+      section + section { border-top: 1px solid var(--line); margin-top: 20px; }
+      .section-head {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 0 0 18px;
+      }
+      .section-head h2 {
+        margin: 0;
+        font-size: 17px;
+        color: var(--navy);
+        letter-spacing: 0.01em;
+      }
+      .section-head .rule { flex: 1; height: 1px; background: var(--line); }
+
+      /* ---------- Fields ---------- */
+      .grid { display: grid; gap: 16px 20px; }
+      .grid-top { grid-template-columns: 2fr 1fr; }
+      .grid-top .span-all { grid-column: 1 / -1; }
+      .span-2 { grid-column: span 2; }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .field { display: flex; flex-direction: column; min-width: 0; }
+      label.flabel, .flabel {
+        font-size: 12.5px;
+        font-weight: bold;
+        color: var(--blue);
+        letter-spacing: 0.02em;
+        margin-bottom: 6px;
+      }
+      input[type="text"], input[type="date"], input[type="number"], input[type="password"], textarea, select {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+      }
+      textarea { min-height: 96px; resize: vertical; }
+      input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: var(--blue-mid);
+        box-shadow: 0 0 0 3px rgba(46, 109, 164, 0.18);
+      }
+      input[readonly] {
+        background: var(--blue-pale);
+        border-color: var(--line);
+        color: var(--navy);
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+      }
+      .field.invalid input, .field.invalid textarea { border-color: var(--error); background: var(--error-bg); }
+      .err {
+        display: none;
+        color: var(--error);
+        font-size: 12.5px;
+        font-weight: bold;
+        margin-top: 5px;
+      }
+      .invalid > .err, fieldset.invalid .err { display: block; }
+
+      /* ---------- Tables ---------- */
+      .table-wrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+      table { width: 100%; border-collapse: collapse; }
+      thead th {
+        background: var(--navy);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: bold;
+        letter-spacing: 0.03em;
+        text-align: left;
+        padding: 11px 12px;
+        white-space: nowrap;
+      }
+      thead th.center { text-align: center; }
+      tbody td { padding: 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+      tbody tr:nth-child(even) td { background: var(--blue-pale-2); }
+      tbody td input[type="text"], tbody td input[type="number"] { min-height: 38px; padding: 7px 10px; }
+      td.check-cell { text-align: center; width: 84px; }
+      td.check-cell input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--blue); cursor: pointer; margin: 0; }
+      td.remove-cell { width: 48px; text-align: center; }
+      .remove-btn {
+        width: 36px; height: 36px;
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        color: var(--muted);
+        border-radius: 8px;
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .remove-btn:hover { color: var(--error); border-color: var(--error); background: var(--error-bg); }
+      .add-btn {
+        margin-top: 14px;
+        min-height: 42px;
+        padding: 9px 18px;
+        border: 1.5px dashed var(--blue-mid);
+        background: var(--blue-pale-2);
+        color: var(--blue);
+        font: inherit;
+        font-size: 14px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .add-btn:hover { background: var(--blue-pale); }
+
+      /* ---------- Choice groups ---------- */
+      fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
+      fieldset:last-child { margin-bottom: 4px; }
+      legend {
+        font-size: 13px;
+        font-weight: bold;
+        color: var(--blue);
+        letter-spacing: 0.02em;
+        padding: 0;
+        margin-bottom: 10px;
+      }
+      .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .choices-3 { grid-template-columns: repeat(3, 1fr); }
+      .choice {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 48px;
+        padding: 11px 14px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background: #fff;
+        cursor: pointer;
+        font-size: 14.5px;
+      }
+      .choice:hover { border-color: var(--blue-mid); background: var(--blue-pale-2); }
+      .choice input { width: 19px; height: 19px; flex: 0 0 auto; accent-color: var(--blue); margin: 0; cursor: pointer; }
+      .choice:has(input:checked) {
+        border-color: var(--blue);
+        background: var(--blue-pale);
+        color: var(--navy);
+        font-weight: bold;
+        box-shadow: inset 0 0 0 1px var(--blue);
+      }
+      fieldset.invalid .choice { border-color: var(--error); }
+
+      /* ---------- Confirmation ---------- */
+      .confirmation {
+        display: none;
+        margin-top: 28px;
+        padding: 16px 18px;
+        border: 1px solid var(--blue);
+        border-radius: var(--radius);
+        background: var(--blue-pale);
+        color: var(--navy);
+        font-size: 15.5px;
+        font-weight: bold;
+      }
+      .confirmation.show { display: block; }
+      .confirmation.failed {
+        border-color: var(--error);
+        background: var(--error-bg);
+        color: var(--error);
+      }
+
+      /* ---------- Access token prompt ---------- */
+      .token-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 42, 74, 0.45);
+        z-index: 40;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .token-overlay.show { display: flex; }
+      .token-box {
+        width: 100%;
+        max-width: 380px;
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: 0 18px 48px rgba(15, 42, 74, 0.28);
+        padding: 24px;
+      }
+      .token-box h2 {
+        margin: 0 0 16px;
+        font-size: 17px;
+        color: var(--navy);
+      }
+      .token-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .btn {
+        min-height: 42px;
+        padding: 9px 20px;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 14.5px;
+        font-weight: bold;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .btn-primary { background: var(--navy); color: #fff; }
+      .btn-primary:hover { background: var(--blue); }
+      .btn[disabled] { opacity: 0.55; cursor: default; }
+      .btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--muted); }
+      .btn-ghost:hover { color: var(--ink); border-color: var(--muted); }
+
+      /* ---------- Sticky action bar ---------- */
+      .action-bar {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        background: rgba(255,255,255,0.97);
+        border-top: 1px solid var(--line-strong);
+        box-shadow: 0 -6px 22px rgba(15, 42, 74, 0.10);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        z-index: 20;
+      }
+      .action-bar-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 13px 36px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+      .action-bar .btn { min-height: 46px; padding: 10px 26px; font-size: 15px; }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 900px) {
+        .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        .choices-3 { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 680px) {
+        .sheet { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+        .masthead { padding: 22px 20px 20px; }
+        .masthead h1 { font-size: 24px; }
+        form { padding: 4px 20px 28px; }
+        .grid-top { grid-template-columns: 1fr 1fr; }
+        .grid-top .event-name { grid-column: 1 / -1; }
+        .grid-4, .grid-3 { grid-template-columns: 1fr 1fr; }
+        .choices { grid-template-columns: 1fr; }
+        .action-bar-inner { padding: 11px 20px; }
+        .action-bar .btn-primary { flex: 1; }
+        .action-bar .btn-ghost { flex: 0 0 auto; }
+
+        /* Tables become stacked row cards */
+        .table-wrap { border: 0; overflow: visible; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tbody tr {
+          border: 1px solid var(--line-strong);
+          border-radius: var(--radius);
+          padding: 12px 14px 6px;
+          margin-bottom: 14px;
+          background: #fff;
+          position: relative;
+        }
+        tbody tr:nth-child(even) td { background: transparent; }
+        tbody td { border-top: 0; padding: 0 0 12px; }
+        tbody td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 12.5px;
+          font-weight: bold;
+          color: var(--blue);
+          margin-bottom: 6px;
+        }
+        tbody td.check-cell { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; }
+        tbody td.check-cell::before { margin-bottom: 0; }
+        tbody td.check-cell input[type="checkbox"] { width: 24px; height: 24px; }
+        tbody td.remove-cell { width: auto; position: absolute; top: 10px; right: 10px; padding: 0; }
+        tbody td.remove-cell::before { content: none; }
+        tbody td:first-child input { padding-right: 48px; }
+      }
+      @media (max-width: 420px) {
+        .grid-4, .grid-3 { grid-template-columns: 1fr; }
+        .span-2 { grid-column: span 1; }
+      }
+      @media print {
+        body { background: #fff; padding-bottom: 0; }
+        .sheet { margin: 0; border: 0; box-shadow: none; max-width: none; }
+        .action-bar, .add-btn, .remove-btn, .confirmation, .token-overlay { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="masthead">
+        <div>
+          <p class="org">WRNMMC</p>
+          <h1>Event Encounter Form</h1>
+        </div>
+      </header>
+
+      <form id="encounterForm" novalidate>
+        <!-- Header fields -->
+        <section aria-label="Event">
+          <div class="grid grid-top">
+            <div class="field event-name" id="wrap-eventName">
+              <label class="flabel" for="eventName">Event Name</label>
+              <input type="text" id="eventName" name="eventName" autocomplete="off" />
+              <span class="err">Required.</span>
+            </div>
+            <div class="field" id="wrap-date">
+              <label class="flabel" for="eventDate">Date</label>
+              <input type="date" id="eventDate" name="eventDate" />
+              <span class="err">Required.</span>
+            </div>
+            <div class="field span-all" id="wrap-operators">
+              <label class="flabel" for="operatorsAssigned">Operators Assigned</label>
+              <input type="text" id="operatorsAssigned" name="operatorsAssigned" autocomplete="off" />
+              <span class="err">Required.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Event Details -->
+        <section aria-labelledby="h-details">
+          <div class="section-head"><h2 id="h-details">Event Details</h2><span class="rule"></span></div>
+          <div class="grid grid-4">
+            <div class="field">
+              <label class="flabel" for="setupTime">Setup Time</label>
+              <div class="suffix-wrap">
+                <input type="number" id="setupTime" min="0" step="0.25" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="flabel" for="recoveryTime">Recovery Time</label>
+              <div class="suffix-wrap">
+                <input type="number" id="recoveryTime" min="0" step="0.25" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="flabel" for="totalTime">Total Time</label>
+              <div class="suffix-wrap">
+                <input type="text" id="totalTime" readonly tabindex="-1" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="flabel" for="lengthOfEvent">Length of Event</label>
+              <div class="suffix-wrap">
+                <input type="number" id="lengthOfEvent" min="0" step="0.25" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="field span-2" id="wrap-location">
+              <label class="flabel" for="location">Location</label>
+              <input type="text" id="location" autocomplete="off" />
+              <span class="err">Required.</span>
+            </div>
+            <div class="field">
+              <label class="flabel" for="numberOfRooms">Number of Rooms Used</label>
+              <input type="number" id="numberOfRooms" min="0" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label class="flabel" for="numberOfParticipants">Number of Participants</label>
+              <input type="number" id="numberOfParticipants" min="0" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label class="flabel" for="standardizedPatients">Standardized Patients</label>
+              <input type="number" id="standardizedPatients" min="0" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label class="flabel" for="totalHoursPerSP">Total Hours Per SP</label>
+              <div class="suffix-wrap">
+                <input type="number" id="totalHoursPerSP" min="0" step="0.25" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="flabel" for="numberOfTaskTrainers">Number of Task Trainers</label>
+              <input type="number" id="numberOfTaskTrainers" min="0" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label class="flabel" for="totalHoursTaskTrainers">Total Hours Task Trainers</label>
+              <div class="suffix-wrap">
+                <input type="number" id="totalHoursTaskTrainers" min="0" step="0.25" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="flabel" for="manikinsCount">Manikins</label>
+              <input type="number" id="manikinsCount" min="0" step="1" inputmode="numeric" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Task Trainers -->
+        <section aria-labelledby="h-trainers">
+          <div class="section-head"><h2 id="h-trainers">Task Trainers</h2><span class="rule"></span></div>
+          <div class="table-wrap">
+            <table id="trainersTable">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">ECN/ AT#</th>
+                  <th scope="col">Usage Time</th>
+                  <th scope="col">Function</th>
+                  <th scope="col" class="center">Pre-Check</th>
+                  <th scope="col" class="center">Post-Check</th>
+                  <th scope="col"><span aria-hidden="true"></span></th>
+                </tr>
+              </thead>
+              <tbody id="trainersBody"></tbody>
+            </table>
+          </div>
+          <button type="button" class="add-btn" id="addTrainerBtn">+ Add Task Trainer</button>
+        </section>
+
+        <!-- Manikins -->
+        <section aria-labelledby="h-manikins">
+          <div class="section-head"><h2 id="h-manikins">Manikins</h2><span class="rule"></span></div>
+          <div class="table-wrap">
+            <table id="manikinsTable">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">ECN/ AT#</th>
+                  <th scope="col">Usage Time</th>
+                  <th scope="col">Notes</th>
+                  <th scope="col"><span aria-hidden="true"></span></th>
+                </tr>
+              </thead>
+              <tbody id="manikinsBody"></tbody>
+            </table>
+          </div>
+          <button type="button" class="add-btn" id="addManikinBtn">+ Add Manikin</button>
+        </section>
+
+        <!-- Notes -->
+        <section aria-labelledby="h-notes">
+          <div class="section-head"><h2 id="h-notes">Notes</h2><span class="rule"></span></div>
+          <div class="field">
+            <label class="flabel" for="notes" style="position:absolute;left:-9999px;">Notes</label>
+            <textarea id="notes"></textarea>
+          </div>
+        </section>
+
+        <!-- Training Type / Type of Learning / Assessment -->
+        <section aria-label="Training Type, Type of Learning, Assessment">
+
+          <fieldset id="fs-trainingType">
+            <legend>Training Type</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="trainingType" value="Hospital Required / Non-Operational" /> Hospital Required / Non-Operational</label>
+              <label class="choice"><input type="radio" name="trainingType" value="Readiness / Operational" /> Readiness / Operational</label>
+              <label class="choice"><input type="radio" name="trainingType" value="Graduate Medical Education (GME)" /> Graduate Medical Education (GME)</label>
+              <label class="choice"><input type="radio" name="trainingType" value="Schoolhouse" /> Schoolhouse</label>
+            </div>
+            <span class="err">Required.</span>
+          </fieldset>
+
+          <fieldset id="fs-typeOfLearning">
+            <legend>Type of Learning</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="typeOfLearning" value="Cognitive / Didactic" /> Cognitive / Didactic</label>
+              <label class="choice"><input type="radio" name="typeOfLearning" value="Affective / Difficult Convos" /> Affective / Difficult Convos</label>
+              <label class="choice"><input type="radio" name="typeOfLearning" value="Psychomotor / Hands-On" /> Psychomotor / Hands-On</label>
+              <label class="choice"><input type="radio" name="typeOfLearning" value="Team Training" /> Team Training</label>
+            </div>
+            <span class="err">Required.</span>
+          </fieldset>
+
+          <fieldset id="fs-assessment">
+            <legend>Assessment</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="assessment" value="Learner Assessment / Testing Out" /> Learner Assessment / Testing Out</label>
+              <label class="choice"><input type="radio" name="assessment" value="Faculty or Sim Staff Assessment" /> Faculty or Sim Staff Assessment</label>
+              <label class="choice"><input type="radio" name="assessment" value="Programs or Course Evals for Learner / Faculty" /> Programs or Course Evals for Learner / Faculty</label>
+              <label class="choice"><input type="radio" name="assessment" value="Long Term Follow Up" /> Long Term Follow Up</label>
+            </div>
+            <span class="err">Required.</span>
+          </fieldset>
+        </section>
+
+        <!-- Central Committee -->
+        <section aria-labelledby="h-central">
+          <div class="section-head"><h2 id="h-central">Central Committee Additional Data</h2><span class="rule"></span></div>
+          <div class="grid grid-3" id="headcountGrid">
+            <div class="field"><label class="flabel" for="hc-surgeonsPracticing">Surgeons Practicing</label><input type="number" class="headcount" id="hc-surgeonsPracticing" data-key="surgeonsPracticing" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-surgicalResidents">Surgical Residents</label><input type="number" class="headcount" id="hc-surgicalResidents" data-key="surgicalResidents" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-physiciansProviders">Physicians/Providers</label><input type="number" class="headcount" id="hc-physiciansProviders" data-key="physiciansProviders" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-residents">Residents</label><input type="number" class="headcount" id="hc-residents" data-key="residents" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-medicalStudents">Medical Students</label><input type="number" class="headcount" id="hc-medicalStudents" data-key="medicalStudents" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-nurses">Nurses</label><input type="number" class="headcount" id="hc-nurses" data-key="nurses" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-alliedHealthProfessionals">Allied Health Professionals</label><input type="number" class="headcount" id="hc-alliedHealthProfessionals" data-key="alliedHealthProfessionals" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-healthProfessionStudents">Health Profession Students</label><input type="number" class="headcount" id="hc-healthProfessionStudents" data-key="healthProfessionStudents" min="0" step="1" inputmode="numeric" /></div>
+            <div class="field"><label class="flabel" for="hc-other">Other</label><input type="number" class="headcount" id="hc-other" data-key="other" min="0" step="1" inputmode="numeric" /></div>
+          </div>
+        </section>
+
+        <!-- DMMSO Admin -->
+        <section aria-labelledby="h-dmmso">
+          <div class="section-head"><h2 id="h-dmmso">DMMSO Admin</h2><span class="rule"></span></div>
+          <div class="choices choices-3">
+            <label class="choice"><input type="checkbox" id="dmmso-entered" /> Entered into Database</label>
+            <label class="choice"><input type="checkbox" id="dmmso-scanned" /> Form Scanned</label>
+            <label class="choice"><input type="checkbox" id="dmmso-uploaded" /> Uploaded to Share Drive</label>
+          </div>
+        </section>
+
+        <!-- Notes (second) -->
+        <section aria-labelledby="h-notes2">
+          <div class="section-head"><h2 id="h-notes2">Notes</h2><span class="rule"></span></div>
+          <div class="field">
+            <label class="flabel" for="additionalNotes" style="position:absolute;left:-9999px;">Notes</label>
+            <textarea id="additionalNotes"></textarea>
+          </div>
+        </section>
+
+        <!-- Submission confirmation -->
+        <div class="confirmation" id="confirmation" role="status" aria-live="polite">Form submitted.</div>
+      </form>
+    </main>
+
+    <div class="action-bar">
+      <div class="action-bar-inner">
+        <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+        <button type="button" class="btn btn-primary" id="submitBtn">Submit</button>
+      </div>
+    </div>
+
+    <div class="token-overlay" id="tokenOverlay">
+      <div class="token-box" role="dialog" aria-modal="true" aria-labelledby="tokenTitle">
+        <h2 id="tokenTitle">Enter access token</h2>
+        <div class="field">
+          <label class="flabel" for="accessToken" style="position:absolute;left:-9999px;">Access token</label>
+          <input type="password" id="accessToken" autocomplete="off" />
+        </div>
+        <div class="token-actions">
+          <button type="button" class="btn btn-ghost" id="tokenCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="tokenSubmitBtn">Submit</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* Data store (private repo, written automatically on Submit) */
+        var GITHUB_OWNER = "ncrsc";
+        var GITHUB_REPO = "wrnmmc-data";
+        var GITHUB_PATH = "event-encounter.json";
+        var GITHUB_BRANCH = "main";
+        var TOKEN_STORAGE_KEY = "wrnmmc-event-encounter-access-token";
+
+        var $ = function (id) { return document.getElementById(id); };
+
+        /* ---------- Table rows ---------- */
+        function makeCell(label, innerHTML, className) {
+          var td = document.createElement("td");
+          td.setAttribute("data-label", label);
+          if (className) td.className = className;
+          td.innerHTML = innerHTML;
+          return td;
+        }
+
+        function removeCell(rowLabel) {
+          var td = document.createElement("td");
+          td.className = "remove-cell";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "remove-btn";
+          btn.setAttribute("aria-label", "Remove " + rowLabel + " row");
+          btn.textContent = "×";
+          btn.addEventListener("click", function () {
+            var tr = btn.closest("tr");
+            var tbody = tr.parentNode;
+            if (tbody.rows.length > 1) {
+              tr.remove();
+            } else {
+              tr.querySelectorAll("input").forEach(function (input) {
+                if (input.type === "checkbox") input.checked = false;
+                else input.value = "";
+              });
+            }
+          });
+          td.appendChild(btn);
+          return td;
+        }
+
+        function addTrainerRow() {
+          var tr = document.createElement("tr");
+          tr.appendChild(makeCell("Name", '<input type="text" class="t-name" autocomplete="off" aria-label="Task trainer name" />'));
+          tr.appendChild(makeCell("ECN/ AT#", '<input type="text" class="t-ecn" autocomplete="off" aria-label="Task trainer ECN/AT number" />'));
+          tr.appendChild(makeCell("Usage Time", '<input type="number" class="t-usage" min="0" step="0.25" inputmode="decimal" aria-label="Task trainer usage time in hours" />'));
+          tr.appendChild(makeCell("Function", '<input type="text" class="t-function" autocomplete="off" aria-label="Task trainer function" />'));
+          tr.appendChild(makeCell("Pre-Check", '<input type="checkbox" class="t-pre" aria-label="Pre-check complete" />', "check-cell"));
+          tr.appendChild(makeCell("Post-Check", '<input type="checkbox" class="t-post" aria-label="Post-check complete" />', "check-cell"));
+          tr.appendChild(removeCell("task trainer"));
+          $("trainersBody").appendChild(tr);
+          return tr;
+        }
+
+        function addManikinRow() {
+          var tr = document.createElement("tr");
+          tr.appendChild(makeCell("Name", '<input type="text" class="m-name" autocomplete="off" aria-label="Manikin name" />'));
+          tr.appendChild(makeCell("ECN/ AT#", '<input type="text" class="m-ecn" autocomplete="off" aria-label="Manikin ECN/AT number" />'));
+          tr.appendChild(makeCell("Usage Time", '<input type="number" class="m-usage" min="0" step="0.25" inputmode="decimal" aria-label="Manikin usage time in hours" />'));
+          tr.appendChild(makeCell("Notes", '<input type="text" class="m-notes" autocomplete="off" aria-label="Manikin notes" />'));
+          tr.appendChild(removeCell("manikin"));
+          $("manikinsBody").appendChild(tr);
+          return tr;
+        }
+
+        function seedRows() {
+          $("trainersBody").innerHTML = "";
+          $("manikinsBody").innerHTML = "";
+          addTrainerRow(); addTrainerRow(); addTrainerRow();
+          addManikinRow(); addManikinRow(); addManikinRow();
+        }
+
+        /* ---------- Computed totals ---------- */
+        function numVal(id) {
+          var v = parseFloat($(id).value);
+          return isNaN(v) ? null : v;
+        }
+        function fmtNum(n) {
+          return String(Math.round(n * 100) / 100);
+        }
+        function refreshTotalTime() {
+          var setup = numVal("setupTime");
+          var recovery = numVal("recoveryTime");
+          $("totalTime").value = (setup === null && recovery === null)
+            ? ""
+            : fmtNum((setup || 0) + (recovery || 0));
+        }
+
+        /* ---------- Validation ---------- */
+        var textRequired = [
+          { input: "eventName", wrap: "wrap-eventName" },
+          { input: "eventDate", wrap: "wrap-date" },
+          { input: "operatorsAssigned", wrap: "wrap-operators" },
+          { input: "location", wrap: "wrap-location" }
+        ];
+        var radioRequired = ["trainingType", "typeOfLearning", "assessment"];
+
+        function radioValue(name) {
+          var checked = document.querySelector('input[name="' + name + '"]:checked');
+          return checked ? checked.value : null;
+        }
+
+        function validate() {
+          var firstInvalid = null;
+          textRequired.forEach(function (req) {
+            var input = $(req.input);
+            var wrap = $(req.wrap);
+            var bad = !input.value.trim();
+            wrap.classList.toggle("invalid", bad);
+            if (bad && !firstInvalid) firstInvalid = input;
+          });
+          radioRequired.forEach(function (name) {
+            var fs = $("fs-" + name);
+            var bad = !radioValue(name);
+            fs.classList.toggle("invalid", bad);
+            if (bad && !firstInvalid) firstInvalid = fs.querySelector('input[type="radio"]');
+          });
+          if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: "auto", block: "center" });
+            firstInvalid.focus({ preventScroll: true });
+            return false;
+          }
+          return true;
+        }
+
+        function clearInvalidOnInput() {
+          textRequired.forEach(function (req) {
+            $(req.input).addEventListener("input", function () {
+              if (this.value.trim()) $(req.wrap).classList.remove("invalid");
+            });
+          });
+          radioRequired.forEach(function (name) {
+            document.querySelectorAll('input[name="' + name + '"]').forEach(function (radio) {
+              radio.addEventListener("change", function () {
+                $("fs-" + name).classList.remove("invalid");
+              });
+            });
+          });
+        }
+
+        /* ---------- Submission ---------- */
+        var submitting = false;
+        var sessionToken = null;
+
+        function collectRows(tbodyId, fields) {
+          var rows = [];
+          $(tbodyId).querySelectorAll("tr").forEach(function (tr) {
+            var row = {};
+            var hasContent = false;
+            fields.forEach(function (f) {
+              var el = tr.querySelector("." + f.cls);
+              if (f.type === "checkbox") {
+                row[f.key] = el.checked;
+                if (el.checked) hasContent = true;
+              } else if (f.type === "number") {
+                var v = parseFloat(el.value);
+                row[f.key] = isNaN(v) ? null : v;
+                if (!isNaN(v)) hasContent = true;
+              } else {
+                row[f.key] = el.value.trim();
+                if (el.value.trim()) hasContent = true;
+              }
+            });
+            if (hasContent) rows.push(row);
+          });
+          return rows;
+        }
+
+        function buildSubmission() {
+          var central = {};
+          document.querySelectorAll(".headcount").forEach(function (input) {
+            var v = parseInt(input.value, 10);
+            central[input.getAttribute("data-key")] = isNaN(v) ? null : v;
+          });
+
+          return {
+            eventName: $("eventName").value.trim(),
+            date: $("eventDate").value,
+            operatorsAssigned: $("operatorsAssigned").value.trim(),
+            eventDetails: {
+              setupTimeHours: numVal("setupTime"),
+              recoveryTimeHours: numVal("recoveryTime"),
+              totalTimeHours: (numVal("setupTime") === null && numVal("recoveryTime") === null)
+                ? null
+                : (numVal("setupTime") || 0) + (numVal("recoveryTime") || 0),
+              location: $("location").value.trim(),
+              lengthOfEventHours: numVal("lengthOfEvent"),
+              standardizedPatients: numVal("standardizedPatients"),
+              numberOfTaskTrainers: numVal("numberOfTaskTrainers"),
+              manikins: numVal("manikinsCount"),
+              numberOfRoomsUsed: numVal("numberOfRooms"),
+              numberOfParticipants: numVal("numberOfParticipants"),
+              totalHoursPerSP: numVal("totalHoursPerSP"),
+              totalHoursTaskTrainers: numVal("totalHoursTaskTrainers")
+            },
+            taskTrainers: collectRows("trainersBody", [
+              { cls: "t-name", key: "name", type: "text" },
+              { cls: "t-ecn", key: "ecnAt", type: "text" },
+              { cls: "t-usage", key: "usageTimeHours", type: "number" },
+              { cls: "t-function", key: "function", type: "text" },
+              { cls: "t-pre", key: "preCheck", type: "checkbox" },
+              { cls: "t-post", key: "postCheck", type: "checkbox" }
+            ]),
+            manikins: collectRows("manikinsBody", [
+              { cls: "m-name", key: "name", type: "text" },
+              { cls: "m-ecn", key: "ecnAt", type: "text" },
+              { cls: "m-usage", key: "usageTimeHours", type: "number" },
+              { cls: "m-notes", key: "notes", type: "text" }
+            ]),
+            notes: $("notes").value.trim(),
+            trainingType: radioValue("trainingType"),
+            typeOfLearning: radioValue("typeOfLearning"),
+            assessment: radioValue("assessment"),
+            centralCommitteeAdditionalData: central,
+            dmmsoAdmin: {
+              enteredIntoDatabase: $("dmmso-entered").checked,
+              formScanned: $("dmmso-scanned").checked,
+              uploadedToShareDrive: $("dmmso-uploaded").checked
+            },
+            additionalNotes: $("additionalNotes").value.trim(),
+            submittedAt: new Date().toISOString()
+          };
+        }
+
+        /* ---------- Access token (entered once, kept in this browser) ---------- */
+        function storedToken() {
+          if (sessionToken) return sessionToken;
+          try {
+            return window.localStorage.getItem(TOKEN_STORAGE_KEY) || null;
+          } catch (e) {
+            return null;
+          }
+        }
+        function saveToken(token) {
+          sessionToken = token;
+          try {
+            window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+          } catch (e) { /* kept for this session only */ }
+        }
+        function clearToken() {
+          sessionToken = null;
+          try {
+            window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+          } catch (e) { /* nothing stored */ }
+        }
+        function openTokenPrompt() {
+          $("accessToken").value = "";
+          $("tokenOverlay").classList.add("show");
+          $("accessToken").focus();
+        }
+        function closeTokenPrompt() {
+          $("tokenOverlay").classList.remove("show");
+          $("accessToken").value = "";
+        }
+
+        /* ---------- Write the submission to the data repo ---------- */
+        function contentsUrl() {
+          return "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO +
+            "/contents/" + GITHUB_PATH;
+        }
+        function apiHeaders(token) {
+          return {
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer " + token,
+            "X-GitHub-Api-Version": "2022-11-28"
+          };
+        }
+        function decodeBase64Utf8(base64) {
+          var binary = window.atob(base64.replace(/\s/g, ""));
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return new TextDecoder("utf-8").decode(bytes);
+        }
+        function encodeBase64Utf8(text) {
+          var bytes = new TextEncoder().encode(text);
+          var binary = "";
+          var chunk = 0x8000;
+          for (var i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          return window.btoa(binary);
+        }
+        function newEnvelope() {
+          return {
+            schemaVersion: 1,
+            form: "WRNMMC Event Encounter Form",
+            sourceFormVersion: "V6 (Erica Parenteau) — digital V1",
+            submissions: []
+          };
+        }
+        function writeError(status) {
+          var err = new Error("Write failed (" + status + ")");
+          err.status = status;
+          return err;
+        }
+
+        function appendSubmission(token, record, attempt) {
+          return fetch(contentsUrl() + "?ref=" + encodeURIComponent(GITHUB_BRANCH), {
+            method: "GET",
+            headers: apiHeaders(token),
+            cache: "no-store"
+          }).then(function (res) {
+            if (res.status === 404) {
+              return { envelope: newEnvelope(), sha: null };
+            }
+            if (!res.ok) throw writeError(res.status);
+            return res.json().then(function (file) {
+              var envelope = JSON.parse(decodeBase64Utf8(file.content || ""));
+              if (!envelope || typeof envelope !== "object" || Array.isArray(envelope)) {
+                throw writeError(0);
+              }
+              if (!Array.isArray(envelope.submissions)) {
+                if (envelope.submissions == null) envelope.submissions = [];
+                else throw writeError(0);
+              }
+              return { envelope: envelope, sha: file.sha };
+            });
+          }).then(function (current) {
+            current.envelope.submissions.push(record);
+            var body = {
+              message: "Add event encounter submission",
+              content: encodeBase64Utf8(JSON.stringify(current.envelope, null, 2) + "\n"),
+              branch: GITHUB_BRANCH
+            };
+            if (current.sha) body.sha = current.sha;
+            return fetch(contentsUrl(), {
+              method: "PUT",
+              headers: Object.assign({ "Content-Type": "application/json" }, apiHeaders(token)),
+              body: JSON.stringify(body)
+            });
+          }).then(function (res) {
+            if (res.ok) return;
+            /* Someone else wrote first — re-read and append again. */
+            if ((res.status === 409 || res.status === 422) && attempt < 3) {
+              return appendSubmission(token, record, attempt + 1);
+            }
+            throw writeError(res.status);
+          });
+        }
+
+        function showMessage(text, failed) {
+          var box = $("confirmation");
+          box.textContent = text;
+          box.classList.toggle("failed", !!failed);
+          box.classList.add("show");
+          box.scrollIntoView({ behavior: "auto", block: "center" });
+        }
+        function hideMessage() {
+          $("confirmation").classList.remove("show", "failed");
+        }
+        function setSubmitting(on) {
+          submitting = on;
+          $("submitBtn").disabled = on;
+          $("submitBtn").textContent = on ? "Submitting…" : "Submit";
+        }
+        function clearForm() {
+          $("encounterForm").reset();
+          seedRows();
+          refreshTotalTime();
+          document.querySelectorAll(".invalid").forEach(function (el) { el.classList.remove("invalid"); });
+        }
+
+        function submitWithToken(token) {
+          setSubmitting(true);
+          hideMessage();
+          appendSubmission(token, buildSubmission(), 1).then(function () {
+            setSubmitting(false);
+            clearForm();
+            showMessage("Form submitted.", false);
+          }).catch(function (err) {
+            setSubmitting(false);
+            if (err && (err.status === 401 || err.status === 403)) clearToken();
+            showMessage("Form could not be submitted. Please try again.", true);
+          });
+        }
+
+        function submit() {
+          if (submitting) return;
+          if (!validate()) {
+            hideMessage();
+            return;
+          }
+          var token = storedToken();
+          if (!token) {
+            openTokenPrompt();
+            return;
+          }
+          submitWithToken(token);
+        }
+
+        function resetForm() {
+          clearForm();
+          hideMessage();
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
+        /* ---------- Wire up ---------- */
+        seedRows();
+        refreshTotalTime();
+        clearInvalidOnInput();
+
+        $("setupTime").addEventListener("input", refreshTotalTime);
+        $("recoveryTime").addEventListener("input", refreshTotalTime);
+        $("addTrainerBtn").addEventListener("click", function () {
+          var tr = addTrainerRow();
+          tr.querySelector(".t-name").focus();
+        });
+        $("addManikinBtn").addEventListener("click", function () {
+          var tr = addManikinRow();
+          tr.querySelector(".m-name").focus();
+        });
+        $("submitBtn").addEventListener("click", submit);
+        $("resetBtn").addEventListener("click", resetForm);
+        $("tokenSubmitBtn").addEventListener("click", function () {
+          var token = $("accessToken").value.trim();
+          if (!token) {
+            $("accessToken").focus();
+            return;
+          }
+          saveToken(token);
+          closeTokenPrompt();
+          submitWithToken(token);
+        });
+        $("accessToken").addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            $("tokenSubmitBtn").click();
+          }
+        });
+        $("tokenCancelBtn").addEventListener("click", function () {
+          closeTokenPrompt();
+          $("submitBtn").focus();
+        });
+        $("tokenOverlay").addEventListener("click", function (event) {
+          if (event.target === this) closeTokenPrompt();
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && $("tokenOverlay").classList.contains("show")) {
+            closeTokenPrompt();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
